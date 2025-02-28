@@ -1,0 +1,6 @@
+[submodule "src/themes/hugo-scroll"]
+	path = src/themes/hugo-scroll
+	url = https://github.com/zjedi/hugo-scroll.git
+[submodule "src/themes/ananke"]
+	path = src/themes/ananke
+	url = https://github.com/theNewDynamic/gohugo-theme-ananke.git

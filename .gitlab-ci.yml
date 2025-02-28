@@ -1,14 +1,29 @@
-# This file is a template, and might need editing before it works on your project.
-# Full project: https://gitlab.com/pages/plain-html
+image: registry.gitlab.com/pages/hugo:latest
 
-image: busybox
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
 
-pages:
-  stage: deploy
+stages:
+  - build
+  - deploy
+
+build:
+  stage: build
   script:
-    - echo "The site will be deployed to $CI_PAGES_URL"
+    - cd src
+    - hugo --gc --minify --baseURL ${CI_PAGES_URL}
+    - mv public ..
   artifacts:
     paths:
       - public
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy:
+  stage: deploy
+  script:
+    - echo "The site will be deployed to $CI_PAGES_URL"
+    - cp -r public/* .
+  artifacts:
+    paths:
+      - public
+  only:
+    - master
