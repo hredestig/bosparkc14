@@ -1,4 +1,4 @@
-image: registry.gitlab.com/pages/hugo:latest
+image: hugomods/hugo:std-base-0.145.0
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
