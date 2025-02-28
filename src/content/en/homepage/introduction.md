@@ -23,14 +23,7 @@ Welcome to our bungalow in the Veluwe!
 
 Allow us to introduce ourselves - we are Evelien and Henning and since 2024 we own one of the bungalows in the beautiful [Bospark Garderen](https://bosparkgarderen.nl/). Tall trees all around - nice and cool even on hot summer days. Miles of trails to hike, run, bike in direct connection to the park. Simply put: a great place to both relax and exercise and we would love to share it with you!
 
-
-{{< figure
-  src="/images/satmap.png"
-  alt="Bospark C14 in the green"
-  link="https://maps.app.goo.gl/j3JxpvpGF6cTCMGTA"
-  caption="Click to open in Google Maps"
-  width="10"
->}}
+[![Bospark C14 in the green](/images/satmap.png)](https://maps.app.goo.gl/j3JxpvpGF6cTCMGTA "Click to Google Maps")
 
 
 Everyone is welcome to stay at our place but since we ourselves have two young daughters; we have equipped it to avoid making small a vacation becoming a logistical challenge. At your disposal:
