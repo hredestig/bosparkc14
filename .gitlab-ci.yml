@@ -17,8 +17,9 @@ build:
     paths:
       - public
 
-deploy:
+deploy-pages:
   stage: deploy
+  pages: true
   script:
     - echo "The site will be deployed to $CI_PAGES_URL"
     - cp -r public/* .
