@@ -26,7 +26,7 @@ Allow us to introduce ourselves - we are Evelien and Henning and since 2024 we o
 [![Bospark C14 in the green](/images/satmap.png)](https://maps.app.goo.gl/j3JxpvpGF6cTCMGTA "Click to Google Maps")
 
 
-Everyone is welcome to stay at our place but since we ourselves have two young daughters; we have equipped it to avoid making small a vacation becoming a logistical challenge. At your disposal:
+Everyone is welcome to stay at our place but since we ourselves have two young daughters; we have equipped it to avoid making a small vacation becoming a logistical challenge. At your disposal:
 
 - 3 bedrooms - 2 with 2 single beds and 1 with a bunkbed
 - Fully equipped kitchen
