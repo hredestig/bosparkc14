@@ -10,7 +10,7 @@ stages:
 build:
   stage: build
   script:
-    - cd src
+    - cd web
     - hugo --gc --minify --baseURL ${CI_PAGES_URL}
     - mv public ..
   artifacts:
