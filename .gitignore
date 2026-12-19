@@ -2,3 +2,4 @@
 /web/public/
 /notes.txt
 .envrc
+/automation/tests/data/raw/

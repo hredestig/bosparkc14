@@ -105,7 +105,7 @@ One JSON object per booking in a private S3 bucket: `s3://<bucket>/bookings/<boo
 ```
 automation/
   src/
-    bospark_auto/
+    c14/
       __init__.py
       flows/
         booking_request.py
@@ -119,19 +119,22 @@ automation/
         parsers.py          # source-specific prompts/helpers (airbnb, natuurhuisje)
         templates.py        # Dutch email texts to Werelt, notification texts
   tests/
-    data/                   # real, anonymized .eml examples of every email type
-      airbnb_booking_request.eml
-      airbnb_payment_confirmation.eml
-      natuurhuisje_booking_request.eml
-      natuurhuisje_payment_confirmation.eml
-      werelt_reply_positive.eml
-      werelt_reply_negative.eml
-      werelt_reply_unclear.eml
+    data/                   # anonymized .eml examples (made by scripts/anonymize_eml.py)
+      raw/                  # real exports + replacements.json, git-ignored
+      airbnb_booking_request.eml           # still needed
+      airbnb_payment_confirmation.eml      # still needed
+      natuurhuisje_booking_request.eml     # phase 2
+      natuurhuisje_payment_confirmation.eml  # phase 2
+      werelt_reply_available_1..4.eml      # Airbnb requests, park says yes
+      werelt_reply_available_natuurhuisje.eml
+      werelt_reply_conditional.eml         # "available, provided the other option falls through" -> unclear
+      werelt_reply_negative.eml            # still needed
+      airbnb_guest_message_*.eml           # guest chat messages (express@airbnb.com): must NOT trigger a flow
     test_reference.py
     test_parsers.py         # calls Claude Haiku for real; skipped if ANTHROPIC_API_KEY unset
     test_flows.py           # flows run directly on test data; mail + S3 mocked, LLM mocked
-  prefect.yaml              # entrypoints like src/bospark_auto/flows/booking_request.py:booking_request
-  pyproject.toml            # package bospark_auto, src layout
+  prefect.yaml              # entrypoints like src/c14/flows/booking_request.py:booking_request
+  pyproject.toml            # package c14, src layout
   uv.lock
   README.md
 ```
@@ -139,12 +142,12 @@ automation/
 ## Setup steps (in order)
 
 1. **Sending route**: add the custom domain to Proton (DNS: MX, SPF, DKIM, DMARC as Proton instructs), create `info@bosparkc14.nl`, generate an SMTP token for it, and verify a test mail sends from a local script.
-2. **S3**: create the private bucket and an IAM user/role limited to it.
-3. **Prefect Cloud workspace + secrets/blocks**: create the workspace; store the mail credentials, Anthropic API key, `AwsCredentials`, and a GitLab access token (read-only `read_repository` deploy token) as blocks.
-4. **Deploy**: create a Prefect Managed (serverless) work pool. `prefect.yaml` pull steps: `git_clone` of `gitlab.com/bosparkc14/bosparkc14.gitlab.io` using the GitLab token block, then install the `automation/` package and its dependencies (pinned from `uv.lock`, e.g. via an exported requirements file). Deploy the three flows with `prefect deploy`.
+2. **S3**: create the private bucket `bosparkc14-bookings` (eu-central-1, versioning on, public access blocked) and an IAM user `prefect-bookings` whose only permission is reading/writing/listing `bookings/` in that bucket. Its access key goes into the Prefect `AwsCredentials` block. (An IAM role is not usable here: Prefect Managed runs outside AWS and has nothing to assume a role with.)
+3. **Prefect Cloud workspace + secrets/blocks**: create the workspace; store the credentials as blocks with `automation/scripts/setup_prefect_blocks.py`: `secret/smtp-credentials`, `secret/anthropic-api-key`, `aws-credentials/bookings-s3`. No GitLab token is needed: the repo is public.
+4. **Deploy**: create the Prefect Managed (serverless) work pool `bospark-managed`. `prefect.yaml` pull steps: `git_clone` of `gitlab.com/bosparkc14/bosparkc14.gitlab.io` (public, no credentials), then install the `automation/` package and its dependencies (pinned from `uv.lock`, e.g. via an exported requirements file). Deploy the three flows with `prefect deploy`.
 5. **Prefect webhooks + automations**: one webhook per event type, each with an automation that triggers the matching deployment and passes the parsed email as parameters. Require a Prefect service-account token on the webhooks.
 6. **ProxiMail**: create the account; check it can send the service-account token as an `Authorization` header and whether its payload includes the raw MIME message (open items). Define routing rules:
-   - Airbnb booking-request sender → `booking_request` webhook (source=airbnb)
+   - Airbnb booking-request notification (`automated@airbnb.com`, subjects like "Lopend: boekingsaanvraag …" / "Lopend: Reserveringsaanvraag …") → `booking_request` webhook (source=airbnb). Guest chat messages from `express@airbnb.com` ("RE: Reservation for …") arrive at the same moment as each request and must not match.
    - Airbnb payment-receipt sender → `payment_confirmation` webhook (source=airbnb)
    - garderen@dewerelt.nl with `[BK-` in subject → `werelt_reply` webhook
    - (phase 2) natuurhuisje equivalents

@@ -1,0 +1,20 @@
+[project]
+name = "c14"
+version = "0.1.0"
+description = "Automate the werelt away"
+readme = "README.md"
+authors = [
+    { name = "Henning Redestig", email = "hredestig@pm.me" }
+]
+requires-python = ">=3.15"
+dependencies = [
+    "prefect>=3.9.8",
+    "prefect-aws>=0.8.2",
+]
+
+[project.scripts]
+c14 = "c14:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
