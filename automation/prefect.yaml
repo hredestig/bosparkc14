@@ -1,0 +1,70 @@
+# Deploy with: uv run prefect deploy --all   (from automation/)
+name: c14
+prefect-version: 3.9.8
+
+pull:
+  - prefect.deployments.steps.git_clone:
+      id: clone
+      repository: https://github.com/hredestig/bosparkc14.git
+      branch: plan-auto
+  - prefect.deployments.steps.pip_install_requirements:
+      directory: "{{ clone.directory }}/automation"
+      requirements_file: requirements.txt
+  - prefect.deployments.steps.run_shell_script:
+      directory: "{{ clone.directory }}/automation"
+      script: python -m pip install --no-deps .
+  - prefect.deployments.steps.set_working_directory:
+      directory: "{{ clone.directory }}/automation"
+
+definitions:
+  work_pool: &work_pool
+    name: bospark-managed
+    job_variables:
+      image: prefecthq/prefect:3.9.8-python3.15
+      env:
+        PREFECT_LOGGING_EXTRA_LOGGERS: c14
+  # One run at a time, so two copies of a mail cannot both be handled.
+  one_at_a_time: &one_at_a_time
+    limit: 1
+    collision_strategy: ENQUEUE
+  # The webhook's event payload is the JSON that was posted to it.
+  parameters: &event_parameters
+    email:
+      __prefect_kind: json
+      value:
+        __prefect_kind: jinja
+        template: "{{ event.payload | tojson }}"
+
+deployments:
+  - name: airbnb
+    entrypoint: src/c14/flows/booking_request.py:booking_request
+    work_pool: *work_pool
+    concurrency_limit: *one_at_a_time
+    triggers:
+      - type: event
+        name: c14 booking_request
+        enabled: true
+        expect: [c14.email.booking_request]
+        parameters: *event_parameters
+
+  - name: garderen
+    entrypoint: src/c14/flows/werelt_reply.py:werelt_reply
+    work_pool: *work_pool
+    concurrency_limit: *one_at_a_time
+    triggers:
+      - type: event
+        name: c14 werelt_reply
+        enabled: true
+        expect: [c14.email.werelt_reply]
+        parameters: *event_parameters
+
+  - name: airbnb
+    entrypoint: src/c14/flows/payment_confirmation.py:payment_confirmation
+    work_pool: *work_pool
+    concurrency_limit: *one_at_a_time
+    triggers:
+      - type: event
+        name: c14 payment_confirmation
+        enabled: false  # until tried on a real Airbnb receipt
+        expect: [c14.email.payment_confirmation]
+        parameters: *event_parameters

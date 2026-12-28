@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from automation!")
+"""Booking e-mail automation for bungalow C14."""
